@@ -1,0 +1,69 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Users {
+  id       Int     @id @default(autoincrement()) @map("id_user")
+  nama     String  @map("nama_user") @db.VarChar(100)
+  email    String  @unique @map("email_user") @db.VarChar(100)
+  password String  @map("password_user") @db.VarChar(255)
+  token    String? @map("token_user") @db.VarChar(255)
+
+  @@map("tbl_users")
+}
+
+model Produk {
+  id         Int      @id @default(autoincrement()) @map("id_produk")
+  kategoriId Int      @map("id_kategori")
+  nama       String   @map("nama_produk")
+  kode       String   @unique @map("kode_produk")
+  createdAt  DateTime @default(now()) @map("tgl_register")
+
+  kategori Kategori     @relation(fields: [kategoriId], references: [id])
+  stok     Stok?
+  foto     ProdukFoto[]
+
+  @@map("tbl_produk")
+}
+
+model Stok {
+  id        Int      @id @default(autoincrement()) @map("id_stok")
+  produkId  Int      @unique @map("id_produk")
+  jumlah    Int      @map("jumlah_barang")
+  updatedAt DateTime @map("tgl_update")
+  createdAt DateTime @default(now()) @map("tgl_register")
+
+  produk Produk @relation(fields: [produkId], references: [id])
+
+  @@map("tbl_stok")
+}
+
+model ProdukFoto {
+  id       Int    @id @default(autoincrement())
+  produkId Int    @map("id_produk")
+  url      String @map("url_foto")
+
+  produk Produk @relation(fields: [produkId], references: [id])
+
+  @@map("tbl_produk_foto")
+}
+
+model Kategori {
+  id   Int    @id @default(autoincrement()) @map("id_kategori")
+  nama String @map("nama_kategori")
+
+  produk Produk[]
+
+  @@map("tbl_kategori")
+}
